@@ -20,12 +20,12 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Make live-build hooks executable
-        run: chmod +x config/hooks/normal/*.hook.chroot
+        run: chmod +x config/hooks/*.hook.chroot
 
       - name: Install live-build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin mtools dosfstools
+          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin mtools dosfstools cpio
 
       - name: Configure Debian Live
         run: |
@@ -54,6 +54,18 @@ jobs:
           if "/dists/${LB_PARENT_DISTRIBUTION}/Contents-" in s or "/dists/${LB_DISTRIBUTION}/Contents-" in s:
               raise SystemExit("Failed to patch live-build Contents index path")
           PY
+
+      - name: Prepare Debian Trixie ISOLINUX templates
+        run: |
+          set -eux
+          mkdir -p config/bootloaders/isolinux
+          cp -a /usr/share/live/build/bootloaders/isolinux/. config/bootloaders/isolinux/
+          install -m 0644 /usr/lib/ISOLINUX/isolinux.bin config/bootloaders/isolinux/isolinux.bin
+          install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 config/bootloaders/isolinux/vesamenu.c32
+          printf '' | cpio -o -H newc > config/bootloaders/isolinux/bootlogo
+          test -s config/bootloaders/isolinux/isolinux.bin
+          test -s config/bootloaders/isolinux/vesamenu.c32
+          test -s config/bootloaders/isolinux/bootlogo
 
       - name: Diagnose init package selection
         run: |
