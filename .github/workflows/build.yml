@@ -63,9 +63,14 @@ jobs:
           mkdir -p config/bootloaders/isolinux
           cp -a /usr/share/live/build/bootloaders/isolinux/. config/bootloaders/isolinux/
           install -m 0644 /usr/lib/ISOLINUX/isolinux.bin config/bootloaders/isolinux/isolinux.bin
+          # ISOLINUX and its COM32 modules must come from the same syslinux package version.
+          cp -a /usr/lib/syslinux/modules/bios/*.c32 config/bootloaders/isolinux/
           install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 config/bootloaders/isolinux/vesamenu.c32
           printf '' | cpio -o -H newc > config/bootloaders/isolinux/bootlogo
           test -s config/bootloaders/isolinux/isolinux.bin
+          test -s config/bootloaders/isolinux/ldlinux.c32
+          test -s config/bootloaders/isolinux/libcom32.c32
+          test -s config/bootloaders/isolinux/libutil.c32
           test -s config/bootloaders/isolinux/vesamenu.c32
           test -s config/bootloaders/isolinux/bootlogo
 
