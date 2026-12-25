@@ -52,6 +52,12 @@ jobs:
               raise SystemExit("Failed to patch live-build Contents index path")
           PY
 
+      - name: Diagnose init package selection
+        run: |
+          echo "Requested live/init packages:"
+          grep -E '^(live-config|systemd|sysvinit)' config/package-lists/parallax.list.chroot || true
+          apt-cache policy live-config live-config-systemd live-config-sysvinit systemd-sysv sysvinit-core || true
+
       - name: Build ISO
         run: sudo lb build
 
