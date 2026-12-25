@@ -19,6 +19,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Make live-build hooks executable
+        run: chmod +x config/hooks/normal/*.hook.chroot
+
       - name: Install live-build tools
         run: |
           sudo apt-get update
