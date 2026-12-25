@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+# live-build copies the installed kernel into binary/live before its
+# syslinux stage. That stage refreshes APT metadata and can otherwise
+# upgrade the kernel meta-package, leaving two kernels in binary/live.
+# live-build's syslinux script then fails when it tries to rename
+# multiple vmlinuz-* files to the single binary/live/vmlinuz target.
+
+PACKAGES="$(dpkg-query -W -f='${db:Status-Abbrev} ${binary:Package}\n' 2>/dev/null \
+  | awk '$1 == "ii" && $2 ~ /^linux-image(-amd64|-[0-9])/ { print $2 }' || true)"
+
+if [ -n "$PACKAGES" ]; then
+  echo "PARALLAX: holding installed kernel packages for a consistent live image:"
+  printf '%s\n' "$PACKAGES"
+  # Hold the kernel metapackage and the one concrete kernel version already
+  # copied by live-build; this prevents a second kernel being pulled mid-build.
+  printf '%s\n' "$PACKAGES" | xargs -r apt-mark hold
+else
+  echo "PARALLAX: no installed linux-image package found" >&2
+  exit 1
+fi
