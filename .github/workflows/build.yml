@@ -1,0 +1,49 @@
+name: Build PARALLAX OS ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "config/**"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install live-build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin mtools dosfstools
+
+      - name: Configure Debian Live
+        run: |
+          mkdir -p config/auto
+          chmod +x config/auto/config
+          config/auto/config
+
+      - name: Build ISO
+        run: sudo lb build
+
+      - name: Locate ISO
+        id: iso
+        run: |
+          ISO="$(find . -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          test -n "$ISO" || { echo "ISO image was not produced" >&2; exit 1; }
+          echo "path=$ISO" >> "$GITHUB_OUTPUT"
+
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: parallax-os-iso
+          path: ${{ steps.iso.outputs.path }}
+          if-no-files-found: error
+          retention-days: 14
