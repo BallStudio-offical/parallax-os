@@ -30,6 +30,25 @@ jobs:
           chmod +x config/auto/config
           config/auto/config
 
+      - name: Patch live-build Contents index path
+        run: |
+          sudo python3 - <<'PY'
+          from pathlib import Path
+          p = Path("/usr/lib/live/build/lb_chroot_linux-image")
+          s = p.read_text()
+          s = s.replace(
+              "/dists/${LB_PARENT_DISTRIBUTION}/Contents-${LB_ARCHITECTURES}.gz",
+              "/dists/${LB_PARENT_DISTRIBUTION}/main/Contents-${LB_ARCHITECTURES}.gz"
+          )
+          s = s.replace(
+              "/dists/${LB_DISTRIBUTION}/Contents-${LB_ARCHITECTURES}.gz",
+              "/dists/${LB_DISTRIBUTION}/main/Contents-${LB_ARCHITECTURES}.gz"
+          )
+          p.write_text(s)
+          if "/dists/${LB_PARENT_DISTRIBUTION}/Contents-" in s or "/dists/${LB_DISTRIBUTION}/Contents-" in s:
+              raise SystemExit("Failed to patch live-build Contents index path")
+          PY
+
       - name: Build ISO
         run: sudo lb build
 
