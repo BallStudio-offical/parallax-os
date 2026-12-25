@@ -14,3 +14,4 @@ sudo
 vim-tiny
 isolinux
 syslinux-common
+librsvg2-common
