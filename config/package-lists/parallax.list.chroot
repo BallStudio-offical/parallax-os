@@ -16,3 +16,4 @@ isolinux
 syslinux-common
 librsvg2-common
 librsvg2-bin
+syslinux-utils
