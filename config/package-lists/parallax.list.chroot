@@ -12,3 +12,5 @@ fonts-dejavu
 fonts-noto-color-emoji
 sudo
 vim-tiny
+isolinux
+syslinux-common
