@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+# Compatibility shim: live-build still calls the legacy "rsvg" CLI.
+cat > /usr/local/bin/rsvg <<'WRAPPER'
+#!/bin/sh
+set -eu
+args=""
+input=""
+output=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --format|--height|--width)
+      args="$args $1 $2"
+      shift 2
+      ;;
+    *)
+      if [ -z "$input" ]; then input="$1"; else output="$1"; fi
+      shift
+      ;;
+  esac
+done
+# shellcheck disable=SC2086
+exec rsvg-convert $args -o "$output" "$input"
+WRAPPER
+chmod 0755 /usr/local/bin/rsvg
