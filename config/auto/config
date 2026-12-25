@@ -2,6 +2,7 @@
 set -eu
 
 lb config noauto \
+  --ignore-system-defaults \
   --mode debian \
   --distribution trixie \
   --architectures amd64 \
@@ -9,6 +10,7 @@ lb config noauto \
   --debian-installer live \
   --archive-areas "main contrib non-free non-free-firmware" \
   --apt-recommends false \
+  --security false \
   --iso-application "PARALLAX OS" \
   --iso-volume "PARALLAX_OS" \
   --bootappend-live "boot=live components username=user hostname=parallax"
