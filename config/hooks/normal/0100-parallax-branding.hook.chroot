@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+# Apply system-wide GTK theme defaults for newly created XFCE sessions.
+mkdir -p /etc/xdg/xfce4/xfconf/xfce-perchannel-xml
+cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xsettings" version="1.0">
+ <property name="Net" type="empty"><property name="ThemeName" type="string" value="Parallax-Cyber"/></property>
+ <property name="Gtk" type="empty"><property name="FontName" type="string" value="DejaVu Sans 10"/></property>
+</channel>
+XML
+chmod 0644 /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml

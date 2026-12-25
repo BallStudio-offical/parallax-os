@@ -1,0 +1,13 @@
+/* PARALLAX Cyber GTK theme — compact neon accents */
+@define-color theme_bg_color #0b1020;
+@define-color theme_fg_color #e6f4ff;
+@define-color theme_base_color #080d19;
+@define-color theme_text_color #e6f4ff;
+@define-color theme_selected_bg_color #00c8e8;
+@define-color theme_selected_fg_color #031018;
+window, .background { background-color: #0b1020; color: #e6f4ff; }
+headerbar, .titlebar { background: #101a2d; color: #e6f4ff; border-bottom: 1px solid #00aeca; }
+button { background-image: none; background-color: #15243b; color: #e6f4ff; border: 1px solid #17677b; border-radius: 6px; }
+button:hover { background-color: #173a50; border-color: #28e0ff; }
+entry, textview, treeview { background-color: #080d19; color: #e6f4ff; }
+selection { background-color: #00c8e8; color: #031018; }
