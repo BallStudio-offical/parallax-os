@@ -9,6 +9,10 @@ lb config noauto \
   --debian-installer live \
   --archive-areas "main contrib non-free non-free-firmware" \
   --apt-recommends true \
+  --mirror-chroot-security https://security.debian.org/debian-security/ \
+  --parent-mirror-chroot-security https://security.debian.org/debian-security/ \
+  --mirror-binary-security https://security.debian.org/debian-security/ \
+  --parent-mirror-binary-security https://security.debian.org/debian-security/ \
   --iso-application "PARALLAX OS" \
   --iso-volume "PARALLAX_OS" \
   --bootappend-live "boot=live components username=user hostname=parallax"
