@@ -26,9 +26,12 @@ jobs:
 
       - name: Configure Debian Live
         run: |
-          mkdir -p config/auto
+          rm -f config/binary config/bootstrap config/chroot config/common config/source
           chmod +x config/auto/config
           config/auto/config
+          echo "Generated live-build settings:"
+          grep -E '^LB_(DISTRIBUTION|SECURITY|MIRROR_CHROOT_SECURITY|PARENT_MIRROR_CHROOT_SECURITY)=' config/chroot config/bootstrap || true
+          grep -q '^LB_SECURITY="false"' config/chroot
 
       - name: Patch live-build Contents index path
         run: |
