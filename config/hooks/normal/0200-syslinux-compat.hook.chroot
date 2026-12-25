@@ -1,13 +1,18 @@
 #!/bin/sh
 set -eu
 
-# Debian Trixie stores ISOLINUX and BIOS menu modules in newer paths.
-mkdir -p /root/isolinux /usr/lib/syslinux
-if [ -e /usr/lib/ISOLINUX/isolinux.bin ]; then
-  ln -sf /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
-  ln -sf /usr/lib/ISOLINUX/isolinux.bin /usr/lib/syslinux/isolinux.bin
+# live-build's binary_syslinux stage expects these files under /root/isolinux.
+# Locate the actual Debian package paths inside the target chroot.
+ISOLINUX_BIN="$(find /usr/lib -type f -name isolinux.bin -print -quit)"
+VESAMENU="$(find /usr/lib -type f -name vesamenu.c32 -print -quit)"
+
+if [ -z "$ISOLINUX_BIN" ] || [ -z "$VESAMENU" ]; then
+  echo "PARALLAX: missing ISOLINUX files: isolinux.bin='$ISOLINUX_BIN' vesamenu.c32='$VESAMENU'" >&2
+  exit 1
 fi
-if [ -e /usr/lib/syslinux/modules/bios/vesamenu.c32 ]; then
-  ln -sf /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
-  ln -sf /usr/lib/syslinux/modules/bios/vesamenu.c32 /usr/lib/syslinux/vesamenu.c32
-fi
+
+mkdir -p /root/isolinux
+ln -sfn "$ISOLINUX_BIN" /root/isolinux/isolinux.bin
+ln -sfn "$VESAMENU" /root/isolinux/vesamenu.c32
+
+echo "PARALLAX: configured ISOLINUX files: $ISOLINUX_BIN ; $VESAMENU"
