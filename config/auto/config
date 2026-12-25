@@ -7,7 +7,6 @@ lb config noauto \
   --distribution trixie \
   --architectures amd64 \
   --binary-images iso-hybrid \
-  --debian-installer live \
   --initsystem systemd \
   --archive-areas "main contrib non-free non-free-firmware" \
   --apt-recommends false \
